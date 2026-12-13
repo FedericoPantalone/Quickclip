@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/logo.svg" width="96" height="96" alt="QuickClip" />
+  <img src="assets/logo.svg" width="120" height="120" alt="QuickClip" />
   <h1>QuickClip</h1>
 
   <p><strong>Editor de vídeo en el navegador</strong><br>
