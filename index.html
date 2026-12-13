@@ -424,8 +424,8 @@ const EXP={'16:9':{720:[1280,720],1080:[1920,1080],2160:[3840,2160]},'9:16':{720
 let assets=[],clips=[],markers=[],sel=null,t=0,playing=false,last=0,pps=60,uid=1,mkid=1,R=ASP['16:9'],rec=null,drag=null,mdrag=null,tab='m',scrub=false,CW=1280,CH=720,K=1,busy=false,dirty=true,MAG=true,curAlt=false,pendTL=false,trackSel=new Set();
 let ac,master,comp,mon,an,dest;
 const TR=['Video 2','Video 1','Subtítulos','Audio','Texto','Formas'],COL=['#0984e3','#6c5ce7','#e17055','#00b894','#e84393','#fdcb6e'];
-/* estado de cada pista: bloqueo, silencio (audio / subtítulos) y visibilidad (vídeo / subtítulos) */
-const TS=TR.map(()=>({lock:false,mute:false,hide:false}));
+/* estado de cada pista: bloqueo, silencio (audio / subtítulos), visibilidad (vídeo / subtítulos) y altura */
+const TS=TR.map(()=>({lock:false,mute:false,hide:false,height:52}));
 /* tipo de cada pista (v=vídeo/imagen, s=subtítulos/texto, a=audio) y orden de capa (z). Los índices nunca cambian: las pistas nuevas se añaden al final. */
 let PDIRTY=false;const TT=['v','v','s','a','t','g'],ZO=[2,1,30,1,20,10];
 const ORD=()=>{const ix=[...TR.keys()];return[...ix.filter(i=>TT[i]!='a').sort((a,b)=>ZO[b]-ZO[a]),...ix.filter(i=>TT[i]=='a').sort((a,b)=>ZO[a]-ZO[b])]};
@@ -1916,7 +1916,7 @@ rTL();rIns();mark()}
 const closeCM=()=>{const m=document.getElementById('ctxm');if(m)m.remove()};addEventListener('click',closeCM);addEventListener('blur',closeCM);
 function ctxMenu(e){closeCM();const tt=tOfX(e.clientX),ce=e.target.closest('.clip');let c=null;if(ce){c=clips.find(x=>x.id==ce.dataset.id);if(c&&sel!==c)selClip(c)}
 const inR=RNG&&tt>=RNG.a-.02&&tt<=RNG.b+.02,items=[];const I=(l,fn,en,sc)=>items.push({l,fn,en:en!==false,sc});
-if(RNG&&(inR||c)){const a=RNG.a,b=RNG.b;I('Copiar selección',()=>rngAct('copy',a,b),true,'Ctrl+C');I('Cortar selección (deja hueco)',()=>rngAct('cut',a,b),true,'Ctrl+X');I('Cortar y cerrar el hueco',()=>rngAct('cutr',a,b));I('Eliminar selección (deja hueco)',()=>rngAct('del',a,b));I('Eliminar y cerrar el hueco',()=>rngAct('delr',a,b));I('Recortar esta selección',()=>rngAct('trim',a,b));I('Dividir en los límites de la selección',()=>rngAct('split',a,b));items.push({sep:1})}
+if(RNG&&(inR||c)){const a=RNG.a,b=RNG.b;I('Copiar selección',()=>rngAct('copy',a,b),true,'Ctrl+C');I('Cortar selección (deja hueco)',()=>rngAct('cut',a,b),true,'Ctrl+X');I('Cortar y cerrar el hueco',()=>rngAct('cutr',a,b));I('Eliminar selección (deja hueco)',()=>rngAct('del',a,b));I('Eliminar y cerrar el hueco',()=>rngAct('delr',a,b));I('Recortar esta selección',()=>rngAct('trim',a,b));I('Dividir en los límites de la selección',()=>rngAct('split',a,b));I('Mover selección',()=>{const clipsInRange=clips.filter(c=>rngInter(c,RNG.a,RNG.b));clipsInRange.forEach(c=>{c.start+=0.001;snap(true);});rTL();toast('Selección lista para mover: arrastra cualquier clip de la selección');},true);items.push({sep:1})}
 else if(c){const a=c.start,b=c.start+c.dur;I('Copiar clip',()=>{sel=c;rngAct('copy',a,b)},true,'Ctrl+C');I('Cortar clip',()=>{sel=c;rngAct('cut',a,b)},true,'Ctrl+X');I('Duplicar a continuación',()=>{sel=c;rngAct('copy',a,b);clbPaste(b)});I('Eliminar clip',()=>{sel=c;rngAct('del',a,b)});if(tt>c.start+.05&&tt<b-.05)I('Dividir aquí',()=>{t=tt;sel=c;split()});items.push({sep:1})}
 I('Pegar en el cursor de tiempo',()=>clbPaste(t),!!CLB,'Ctrl+V');I('Pegar aquí',()=>clbPaste(tt),!!CLB);if(RNG){items.push({sep:1});I('Quitar la selección',()=>{RNG=null;rngDraw()})}
 const m=document.createElement('div');m.id='ctxm';m.style.cssText=`position:fixed;left:${Math.min(e.clientX,innerWidth-250)}px;top:${Math.min(e.clientY,innerHeight-items.length*28-10)}px;background:#1e1e1e;border:1px solid #38383e;border-radius:8px;z-index:9999;box-shadow:0 8px 24px #000a;padding:4px;min-width:230px;font-size:12px`;
@@ -2295,9 +2295,15 @@ ru.innerHTML='<div class="corner">Tiempo <button id="atp2" class="atp" title="A�
 for(let s=0,st=pps<30?10:pps<80?5:1;s<w/pps;s+=st){const d=document.createElement('div');d.className='tk';d.style.left=LW+s*pps+'px';d.textContent=fmt(s).slice(0,-2);ru.appendChild(d)}
 const rows=$('#rows');rows.innerHTML='';
 ORD().forEach(i=>{const n=TR[i],k=TS[i],r=document.createElement('div');const isSel=trackSel.has(i);r.className='row'+(k.lock?' lkd':'')+(k.mute?' mtd':'')+(k.hide?' hid':'')+(isSel?' track-sel':'');r.dataset.tr=i;
-r.innerHTML=`<div class="lb" style="border-left:4px solid ${TCOL[TT[i]]||'#555'}"><span class="tg" title="Arrastra para cambiar el orden: la pista de arriba queda delante">⠿</span><b>${n}</b><div class="tbt"><button class="lk${k.lock?' on':''}" title="${k.lock?'Desbloquear':'Bloquear'} pista">${k.lock?'🔒':'🔓'}</button><button class="mu${k.mute?' on':''}" title="${k.mute?'Activar':'Silenciar / desactivar'} audio de la pista">${k.mute?'🔇':'🔊'}</button>${TT[i]!='a'?`<button class="hd${k.hide?' on':''}" title="${k.hide?'Mostrar':'Ocultar'} pista en la previsualización y la exportación">${k.hide?'🚫':'👁'}</button>`:''}</div></div>`;
+const h=k.height||52;
+r.innerHTML=`<div class="lb" style="border-left:4px solid ${TCOL[TT[i]]||'#555'};height:${h}px"><span class="tg" title="Arrastra para cambiar el orden: la pista de arriba queda delante">⠿</span><b>${n}</b><div class="tbt"><button class="lk${k.lock?' on':''}" title="${k.lock?'Desbloquear':'Bloquear'} pista">${k.lock?'🔒':'🔓'}</button><button class="mu${k.mute?' on':''}" title="${k.mute?'Activar':'Silenciar / desactivar'} audio de la pista">${k.mute?'🔇':'🔊'}</button>${TT[i]!='a'?`<button class="hd${k.hide?' on':''}" title="${k.hide?'Mostrar':'Ocultar'} pista en la previsualización y la exportación">${k.hide?'🚫':'👁'}</button>`:''}</div><div class="trh" style="height:4px;bottom:0;cursor:ns-resize" title="Arrastrar para cambiar altura · Click derecho: resetear"></div></div>`;
 clips.filter(c=>c.track==i).forEach(c=>r.appendChild(clipEl(c,i)));
 r.onmousedown=e=>{if(e.target.closest('.tbt')||e.target.closest('.tg'))return;if(e.target===r||e.target.closest('.lb')){if(e.ctrlKey||e.metaKey){e.preventDefault();if(trackSel.has(i))trackSel.delete(i);else trackSel.add(i);rTL();return}sel=null;$$('.clip.sel').forEach(x=>x.classList.remove('sel'));trackSel.clear();rIns();if(e.target===r){scrub=true;seek(e)}}};
+const trh=r.querySelector('.trh');
+trh.onmousedown=e=>{e.preventDefault();e.stopPropagation();const startY=e.clientY;const startH=TS[i].height;const onMove=ev=>{const newH=Math.max(24,startH+(startY-ev.clientY));TS[i].height=newH;rTL();};const onUp=()=>{document.removeEventListener('mousemove',onMove);document.removeEventListener('mouseup',onUp);};
+document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);};
+trh.oncontextmenu=e=>{e.preventDefault();TS[i].height=52;rTL();};
+r.onmousedown=e=>{if(e.target.closest('.tbt')||e.target.closest('.tg')||e.target.closest('.trh'))return;if(e.target===r||e.target.closest('.lb')){if(e.ctrlKey||e.metaKey){e.preventDefault();if(trackSel.has(i))trackSel.delete(i);else trackSel.add(i);rTL();return}sel=null;$$('.clip.sel').forEach(x=>x.classList.remove('sel'));trackSel.clear();rIns();if(e.target===r){scrub=true;seek(e)}}};
 rows.appendChild(r)});
 rMark();rRB();rSubs();rFxAll()}
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('.tbt button');if(!b)return;const i=+b.closest('.row').dataset.tr,k=TS[i];
