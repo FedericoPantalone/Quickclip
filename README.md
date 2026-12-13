@@ -200,7 +200,20 @@ MIT License - Ver [LICENSE](LICENSE)
 ---
 
 <div align="center">
-  <img src="assets/logo.svg" width="120" alt="QuickClip Logo" />
+  <img
+    src="assets/logo.svg"
+    width="30"
+    alt="QuickClip Logo"
+    style="animation: quickclip-wink 3.2s ease-in-out infinite;"
+  />
   <br/>
   <strong>Hecho con ❤️ para creadores de contenido</strong>
 </div>
+
+<style>
+@keyframes quickclip-wink {
+  0%, 82%, 100% { transform: scale(1) rotate(0deg); }
+  84%, 88% { transform: scale(.96, .08) rotate(-2deg); }
+  90%, 94% { transform: scale(1.04) rotate(2deg); }
+}
+</style>
