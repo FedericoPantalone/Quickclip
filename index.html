@@ -391,7 +391,7 @@ body.lo0 #ltabs .on{background:transparent;border-color:transparent;color:#bdbdc
 <div id="stage"><div id="cvw"><canvas id="cv" width="1280" height="720"></canvas>
 <div id="gz"><div class="mvb"></div><b class="rl"></b><i data-h="rot" class="rh"></i><i data-h="nw" style="left:0;top:0;cursor:nwse-resize"></i><i data-h="n" style="left:50%;top:0;cursor:ns-resize"></i><i data-h="ne" style="left:100%;top:0;cursor:nesw-resize"></i><i data-h="e" style="left:100%;top:50%;cursor:ew-resize"></i><i data-h="se" style="left:100%;top:100%;cursor:nwse-resize"></i><i data-h="s" style="left:50%;top:100%;cursor:ns-resize"></i><i data-h="sw" style="left:0;top:100%;cursor:nesw-resize"></i><i data-h="w" style="left:0;top:50%;cursor:ew-resize"></i></div><div id="ov"><button id="fit">Ajustar</button><button id="fill">Rellenar</button><button id="flip">Voltear</button>Escala %<input type="number" id="scn" value="100" min="1" max="5000">
 <button data-pip="-1,-1">PiP ↖</button><button data-pip="1,-1">↗</button><button data-pip="-1,1">↙</button><button data-pip="1,1">↘</button><button data-pip="0,0">100%</button></div>
-<div id="empty"><div><div style="font-size:44px;opacity:.5">🎬</div><b style="color:#ddd">Arrastra tus archivos aquí</b><br>o pulsa «Importar medios»<br><small>MP4, WebM, PNG, JPG, MP3, WAV</small></div></div></div>
+<div id="empty"></div>
 <div class="bar"><button id="sk0">⏮</button><button id="pl">▶</button><button id="st">■</button><button id="sk1">⏭</button><input type="range" id="scr" min="0" max="1000" value="0"><span id="tc">0:00.0 / 0:00.0</span>
 <select id="ar"><option value="16:9">Vista previa 16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option><option value="21:9">21:9</option></select></div></div>
 
@@ -408,7 +408,16 @@ body.lo0 #ltabs .on{background:transparent;border-color:transparent;color:#bdbdc
 <div id="toast"></div><div id="tmenu" class="hide"></div>
 <script>
 /* ================= Estado y utilidades ================= */
-let cx=document.querySelector('#cv').getContext('2d');const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cv=$('#cv'),esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+/**
+ * Escapa caracteres HTML para prevenir XSS.
+ * @param {string} s - Texto a escapar
+ * @returns {string} Texto con caracteres HTML escapados
+ */
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+
+let cx=document.querySelector('#cv').getContext('2d');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cv=$('#cv');
 const ASP={'16:9':[1280,720],'9:16':[720,1280],'1:1':[720,720],'21:9':[1680,720]};
 const EXP={'16:9':{720:[1280,720],1080:[1920,1080],2160:[3840,2160]},'9:16':{720:[720,1280],1080:[1080,1920],2160:[2160,3840]},'1:1':{720:[720,720],1080:[1080,1080],2160:[2160,2160]},'21:9':{720:[1680,720],1080:[2560,1080],2160:[5120,2160]}};
 let assets=[],clips=[],markers=[],sel=null,t=0,playing=false,last=0,pps=60,uid=1,mkid=1,R=ASP['16:9'],rec=null,drag=null,mdrag=null,tab='m',scrub=false,CW=1280,CH=720,K=1,busy=false,dirty=true,MAG=true,curAlt=false,pendTL=false;
@@ -424,49 +433,185 @@ function addTrack(y){const n=TT.filter(x=>x==y).length+1,z=Math.max(0,...TT.map(
 function pickTrack(y,st,d){const ids=[...TR.keys()].filter(i=>TT[i]==y&&!TS[i].lock).sort((a,b)=>ZO[a]-ZO[b]);
 for(const i of ids)if(!clips.some(c=>c.track==i&&c.start<st+d&&c.start+c.dur>st))return i;return addTrack(y)}
 /* ---- fotogramas clave: kf = {x:[{t,v,e}],y,scale,rot,o}; t en segundos relativos al inicio del clip; e = lin | ease | hold ---- */
+/**
+ * Obtiene el tiempo relativo dentro de un clip (0 a dur).
+ * @param {Object} c - Clip
+ * @returns {number} Tiempo relativo en segundos
+ */
 const uOf=c=>Math.min(c.dur,Math.max(0,t-c.start));
+
+/**
+ * Obtiene el valor de una propiedad con keyframes en un tiempo dado.
+ * @param {Object} c - Clip
+ * @param {string} k - Nombre de la propiedad
+ * @param {number} u - Tiempo relativo en segundos
+ * @returns {number} Valor interpolado
+ */
 function kv(c,k,u){const a=c.kf&&c.kf[k];if(!a||!a.length)return c[k];if(u<=a[0].t)return a[0].v;const L=a[a.length-1];if(u>=L.t)return L.v;
 for(let i=1;i<a.length;i++)if(u<a[i].t){const p=a[i-1],q=a[i];let f=(u-p.t)/(q.t-p.t);if(p.e=='hold')f=0;else if(p.e!='lin')f=f*f*(3-2*f);return p.v+(q.v-p.v)*f}return L.v}
+
+/**
+ * Establece un keyframe en una propiedad.
+ * @param {Object} c - Clip
+ * @param {string} k - Propiedad
+ * @param {number} u - Tiempo en segundos
+ * @param {number} v - Valor
+ * @param {string} [e='ease'] - Tipo de easing
+ */
 function putKf(c,k,u,v,e){c.kf=c.kf||{};const a=c.kf[k]||(c.kf[k]=[]);u=+u.toFixed(3);const f=a.find(x=>Math.abs(x.t-u)<.02);if(f)f.v=v;else{a.push({t:u,v,e:e||'ease'});a.sort((x,y)=>x.t-y.t)}}
+
+/**
+ * Verifica si existe un keyframe en un tiempo dado.
+ * @param {Object} c - Clip
+ * @param {string} k - Propiedad
+ * @param {number} u - Tiempo en segundos
+ * @returns {boolean}
+ */
 const hasKf=(c,k,u)=>{const a=c.kf&&c.kf[k];return!!(a&&a.some(x=>Math.abs(x.t-u)<.02))};
+
+/**
+ * Establece una propiedad (crea keyframe si hay animación).
+ * @param {Object} c - Clip
+ * @param {string} k - Propiedad
+ * @param {number} v - Valor
+ */
 function setP(c,k,v){const a=c.kf&&c.kf[k];if(a&&a.length)putKf(c,k,uOf(c),v);else c[k]=v}
+
+/**
+ * Divide los keyframes en un punto de corte.
+ * @param {Object} c - Clip
+ * @param {number} off - Offset en segundos
+ * @returns {Object} Keyframes divididos
+ */
 function splitKf(c,off){const o={};for(const k in c.kf||{}){const a=c.kf[k];if(!a.length)continue;o[k]=[{t:0,v:kv(c,k,off),e:'ease'},...a.filter(x=>x.t>off+.001).map(x=>({...x,t:+(x.t-off).toFixed(3)}))]}return o}
 const LW=104,RH=52;
-const fmt=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0'),total=()=>clips.reduce((m,c)=>Math.max(m,c.start+c.dur),0);
+/**
+ * Formatea segundos a mm:ss.d
+ * @param {number} s - Segundos
+ * @returns {string} Tiempo formateado
+ */
+const fmt=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
+
+/**
+ * Duración total del proyecto en segundos.
+ * @returns {number}
+ */
+const total=()=>clips.reduce((m,c)=>Math.max(m,c.start+c.dur),0);
+
+/**
+ * Muestra una notificación toast.
+ * @param {string} m - Mensaje
+ * @param {number} [ms=2600] - Duración en ms
+ */
 const toast=(m,ms)=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms||2600)};
+
+/**
+ * Marca el proyecto como modificado (necesita render/guardado).
+ */
 const mark=()=>{dirty=true};
+
+/**
+ * Verifica si un clip es media (video/imagen).
+ * @param {Object} c - Clip
+ * @returns {boolean}
+ */
 const isMed=c=>c.type=='video'||c.type=='image';
 /* ================= Audio profesional =================
    Cadena: elemento → GainNode del clip → master → limitador → (exportación + monitor)
    Cada GainNode se mueve con setTargetAtTime (rampa de ~20 ms) para evitar chasquidos. */
 const MON={vol:1,mute:false};
+/**
+ * Inicializa AudioContext y la cadena de audio maestro.
+ */
 function actx(){if(!ac){const AC=window.AudioContext||window.webkitAudioContext;ac=new AC();master=ac.createGain();comp=ac.createDynamicsCompressor();
 comp.threshold.value=-4;comp.knee.value=8;comp.ratio.value=14;comp.attack.value=.003;comp.release.value=.12;
 mon=ac.createGain();an=ac.createAnalyser();an.fftSize=512;dest=ac.createMediaStreamDestination();
 gin=ac.createGain();gout=ac.createGain();master.connect(gin);GCH=mkChain(gin,gout);gout.connect(comp);comp.connect(dest);comp.connect(mon);mon.connect(ac.destination);comp.connect(an);setMon()}
 if(ac.state=='suspended')ac.resume()}
+
+/**
+ * Configura el volumen del monitor.
+ */
 function setMon(){if(mon)mon.gain.setTargetAtTime(MON.mute?0:MON.vol,ac.currentTime,.02)}
+
 /* el nodo se guarda en el propio elemento: sobrevive a deshacer/rehacer y a clones del clip */
+
+/**
+ * Conecta un elemento media a la cadena de audio.
+ * @param {Object} c - Clip
+ * @returns {GainNode|null}
+ */
 function wire(c){const e=c.el;if(!e||!(c.type=='video'||c.type=='audio'))return null;
 if(!e._gn){actx();const s=ac.createMediaElementSource(e),g=ac.createGain();g.gain.value=0;e._gv=0;s.connect(g);e._ch=mkChain(g);e._gn=g;e._src=s}return e._gn}
+
+/**
+ * Establece ganancia con rampa suave.
+ * @param {Object} c - Clip
+ * @param {number} v - Ganancia (0-1)
+ */
 function setG(c,v){const e=c.el,g=e&&e._gn;if(!g)return;if(Math.abs((e._gv==null?-1:e._gv)-v)<1e-4)return;e._gv=v;g.gain.setTargetAtTime(v,ac.currentTime,.02)}
+
+/**
+ * Calcula la ganancia final de un clip.
+ * @param {Object} c - Clip
+ * @returns {number} Ganancia 0-1
+ */
 function gainFor(c){if(TS[c.track].mute||c.mute||c.vm||hasFx(c,'freeze'))return 0;let v=c.vol/100;const u=t-c.start,fi=c.fi||0,fo=c.fo||0;
 if(fi>0&&u<fi)v*=Math.sin(Math.max(0,u/fi)*Math.PI/2);if(fo>0&&c.dur-u<fo)v*=Math.sin(Math.max(0,(c.dur-u)/fo)*Math.PI/2);return v}
+
+/**
+ * Detiene un elemento suavemente con fundido.
+ * @param {Object} c - Clip
+ */
 function stopEl(c){const e=c.el;if(e.paused)return;if(!e._gn){e.pause();return}setG(c,0);if(!e._pt)e._pt=setTimeout(()=>{e._pt=0;if((e._gv||0)<=1e-4)e.pause()},70)}
+
 let vuL=0,vuB=null;
+
+/**
+ * Actualiza el medidor de nivel (VU).
+ */
 function vu(){if(!an)return;if(!vuB)vuB=new Uint8Array(an.fftSize);an.getByteTimeDomainData(vuB);let p=0;for(const v of vuB){const a=Math.abs(v-128);if(a>p)p=a}vuL=Math.max(Math.min(1,p/128*1.15),vuL*.88);$('#vui').style.width=vuL*100+'%'}
+
+/**
+ * Crea elemento media (video/audio).
+ * @param {Object} a - Asset
+ * @returns {HTMLVideoElement|HTMLAudioElement}
+ */
 function mkEl(a){const e=document.createElement(a.type=='video'?'video':'audio');e.src=a.url;e.preload='auto';e.playsInline=true;['seeked','loadeddata','canplay'].forEach(n=>e.addEventListener(n,mark));return e}
 /* ================= Biblioteca ================= */
-$('#imp').onclick=()=>$('#fi').click();
-$('#fi').onchange=e=>{for(const f of e.target.files){const ty=f.type.startsWith('video')?'video':f.type.startsWith('image')?'image':f.type.startsWith('audio')?'audio':null;if(!ty)continue;
-const ex=assets.find(x=>x.missing&&x.name==f.name);if(ex){relink(ex,f);continue}const a={id:uid++,file:f,name:f.name,type:ty,url:URL.createObjectURL(f),dur:5};
-if(ty=='image'){a.el=new Image();a.el.onload=()=>{assets.push(a);rAssets();mark();if(isGif(f))gifPrep(a,f).then(ok=>{if(ok){rAssets();mark()}})};a.el.src=a.url}else{const m=mkEl(a);m.onloadedmetadata=()=>{a.dur=m.duration||5;assets.push(a);rAssets()}}}e.target.value=''};
+
+/**
+ * Refresca la lista de assets en la biblioteca.
+ */
 function rAssets(){const l=$('#al');l.innerHTML='';assets.forEach(a=>{const d=document.createElement('div');d.className='asset';
 d.innerHTML=(a.type=='audio'?'<div class="th">♪ audio</div>':a.type=='image'?`<img class="th" src="${a.url}">`:`<video class="th" muted preload="metadata" src="${a.url}#t=0.5"></video>`)+`<div class="nm" title="${esc(a.name)}">${a.missing?'⚠ ':''}${esc(a.name)}</div><button title="Añadir en el cursor de tiempo">+</button><button title="Superponer en el cursor (crea otra pista si hace falta)">⧉</button>`;
 const bs_=d.querySelectorAll('button');bs_[0].onclick=()=>addAsset(a);bs_[1].onclick=()=>addAsset(a,true);l.appendChild(d)})}
+
+/**
+ * Crea un clip base con valores por defecto.
+ * @param {Object} o - Propiedades a sobrescribir
+ * @returns {Object} Clip
+ */
 function base(o){return Object.assign({id:uid++,in:0,speed:1,b:100,c:100,s:100,o:100,vol:100,mute:false,fi:0,fo:0,scale:100,x:0,y:0,rot:0,sx2:100,sy2:100,kf:{},flip:false,fit:'fit',fx:'none',fxl:[],tin:'none',tout:'none',tdi:1,tdo:1,font:'sans-serif',size:48,color:'#ffffff',stroke:'#000000',sw:3,bg:'#000000',bgo:50,pos:'bottom',text:''},o)}
+
+/**
+ * Muestra mensaje de pista bloqueada.
+ * @param {number} i - Índice de pista
+ */
 const lockMsg=i=>toast('🔒 La pista «'+TR[i]+'» está bloqueada. Desbloquéala para editarla.');
+
+/**
+ * Añade un clip a la línea de tiempo.
+ * @param {Object} c - Clip
+ * @returns {boolean}
+ */
 function add(c){if(TS[c.track].lock){lockMsg(c.track);return false}snap(true);clips.push(c);sel=c;rTL();rIns();return true}
+
+/**
+ * Añade un asset a la línea de tiempo en el cursor.
+ * @param {Object} a - Asset
+ * @param {boolean} ov - Sobrescribir posición
+ */
 function addAsset(a,ov){ov=true;const y=a.type=='audio'?'a':'v';let tr,st;
 if(ov){st=t;tr=pickTrack(y,st,a.dur)}else{const ids=[...TR.keys()].filter(i=>TT[i]==y&&!TS[i].lock).sort((p,q)=>ZO[p]-ZO[q]);tr=ids[0];if(tr==null){lockMsg(TT.indexOf(y));return}st=clips.filter(c=>c.track==tr).reduce((m,c)=>Math.max(m,c.start+c.dur),0)}
 const c=base({a,type:a.type,track:tr,start:st,dur:a.dur});c.el=a.type=='image'?a.el:mkEl(a);
@@ -475,7 +620,15 @@ $('#addT').onclick=()=>add(base({type:'text',track:pickTrack('t',t,4),start:t,du
 $('#sa').onclick=()=>{const a=parseFloat($('#ss').value),b=parseFloat($('#se').value),s=isNaN(a)?t:a,e=isNaN(b)||b<=s?s+3:b;add(base({type:'sub',track:2,start:s,dur:e-s,text:$('#stx').value||'Subtítulo',...SUBST}))};
 const LTABS=['lm','ls','lt','le','la','lq','lg','lf','lx'];
 $$('#ltabs button').forEach(b=>b.onclick=()=>{if(b.classList.contains('on')&&!LAY.lo){LAY.lo=true}else{LAY.lo=false;$$('#ltabs button').forEach(x=>x.className=x==b?'on':'');LTABS.forEach(i=>$('#'+i).classList.toggle('hide',i!=b.dataset.l))}layout(true)});
+/**
+ * Elimina un clip y sus vinculados.
+ * @param {Object} c - Clip
+ */
 function delClip(c){if(TS[c.track].lock){lockMsg(c.track);return}snap(true);if(c.el&&c.el.pause)c.el.pause();const L_=linked(c);clips=clips.filter(x=>x!==c&&!L_.includes(x));L_.forEach(q=>{if(q.el&&q.el.pause)q.el.pause();stopRev(q)});stopRev(c);if(sel===c||L_.includes(sel))sel=null;rTL();rIns()}
+
+/**
+ * Refresca la lista de subtítulos en la biblioteca.
+ */
 function rSubs(){const l=$('#sl');l.innerHTML='';clips.filter(c=>c.type=='sub').sort((a,b)=>a.start-b.start).forEach(c=>{const d=document.createElement('div');d.className='asset';d.innerHTML='<div class="nm"></div><button>✕</button>';
 d.firstChild.textContent=fmt(c.start)+' → '+fmt(c.start+c.dur)+'  '+c.text;d.firstChild.onclick=()=>{sel=c;t=c.start;rTL();rIns()};d.lastChild.onclick=()=>delClip(c);l.appendChild(d)})}
 
