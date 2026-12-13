@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QuickClip - Editor de Video</title>
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+    <!-- Pantalla de carga con logo animado -->
+    <div id="splash" class="splash">
+        <div id="splLogo" class="qlogo">
+            <svg viewBox="0 0 400 400" class="qsvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo animado de lente oscuro con carita sonriente">
+                <defs>
+                    <clipPath id="s_lensGlassClip">
+                        <circle cx="200" cy="200" r="97" />
+                    </clipPath>
+
+                    <linearGradient id="s_outerBarrelGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+                        <stop offset="0%" stop-color="#2c2d33" />
+                        <stop offset="35%" stop-color="#1d1e22" />
+                        <stop offset="75%" stop-color="#131417" />
+                        <stop offset="100%" stop-color="#0c0d10" />
+                    </linearGradient>
+
+                    <linearGradient id="s_innerBezelRingGrad" x1="20%" y1="15%" x2="80%" y2="85%">
+                        <stop offset="0%" stop-color="#232429" />
+                        <stop offset="50%" stop-color="#151619" />
+                        <stop offset="100%" stop-color="#0a0b0d" />
+                    </linearGradient>
+
+                    <linearGradient id="s_bezelTopSheen" x1="10%" y1="5%" x2="70%" y2="65%">
+                        <stop offset="0%" stop-color="#6b6e78" stop-opacity="0.45" />
+                        <stop offset="50%" stop-color="#3a3c42" stop-opacity="0.18" />
+                        <stop offset="100%" stop-color="#111215" stop-opacity="0" />
+                    </linearGradient>
+
+                    <radialGradient id="s_glassGradient" cx="38%" cy="32%" r="68%">
+                        <stop offset="0%" stop-color="#171b24" />
+                        <stop offset="45%" stop-color="#0d0e15" />
+                        <stop offset="82%" stop-color="#08080e" />
+                        <stop offset="100%" stop-color="#050509" />
+                    </radialGradient>
+
+                    <radialGradient id="s_violetCoatingGrad" cx="62%" cy="22%" r="48%">
+                        <stop offset="0%" stop-color="#4e2982" stop-opacity="0.46" />
+                        <stop offset="55%" stop-color="#291547" stop-opacity="0.22" />
+                        <stop offset="100%" stop-color="#0d0e15" stop-opacity="0" />
+                    </radialGradient>
+
+                    <radialGradient id="s_emeraldCoatingGrad" cx="76%" cy="74%" r="46%">
+                        <stop offset="0%" stop-color="#129c62" stop-opacity="0.42" />
+                        <stop offset="55%" stop-color="#095937" stop-opacity="0.2" />
+                        <stop offset="100%" stop-color="#08080e" stop-opacity="0" />
+                    </radialGradient>
+
+                    <radialGradient id="s_opticalHaloGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="68%" stop-color="#090910" stop-opacity="0" />
+                        <stop offset="88%" stop-color="#141024" stop-opacity="0.32" />
+                        <stop offset="97%" stop-color="#050508" stop-opacity="0.72" />
+                        <stop offset="100%" stop-color="#030305" stop-opacity="0.92" />
+                    </radialGradient>
+
+                    <filter id="s_faceGlow" x="-25%" y="-25%" width="150%" height="150%">
+                        <feGaussianBlur stdDeviation="1.8" result="blur" />
+                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                    </filter>
+                </defs>
+
+
+                <circle cx="200" cy="200" r="118" fill="url(#s_outerBarrelGrad)" stroke="#050507" stroke-width="2" />
+                <circle cx="200" cy="200" r="116.5" fill="none" stroke="url(#s_bezelTopSheen)" stroke-width="1.2" />
+
+                <circle cx="200" cy="200" r="111.5" fill="none" stroke="#08080a" stroke-width="2.2" />
+                <circle cx="200" cy="200" r="110.2" fill="none" stroke="url(#s_bezelTopSheen)" stroke-width="0.9" />
+
+                <circle cx="200" cy="200" r="105.5" fill="url(#s_innerBezelRingGrad)" stroke="#060608" stroke-width="1.5" />
+
+                <circle cx="200" cy="200" r="100.5" fill="none" stroke="#070709" stroke-width="2" />
+                <circle cx="200" cy="200" r="98.2" fill="none" stroke="#18191e" stroke-width="1.4" />
+
+                <g clip-path="url(#s_lensGlassClip)">
+
+                    <circle cx="200" cy="200" r="97" fill="url(#s_glassGradient)" />
+
+                    <g class="optical-coating-ring">
+                        <circle cx="200" cy="200" r="97" fill="url(#s_violetCoatingGrad)" />
+                        <circle cx="200" cy="200" r="97" fill="url(#s_emeraldCoatingGrad)" />
+                        <circle cx="200" cy="200" r="88" fill="none" stroke="#3b2163" stroke-width="2.2" opacity="0.24" />
+                        <circle cx="200" cy="200" r="82" fill="none" stroke="#0e7c4d" stroke-width="1.8" opacity="0.2" />
+                    </g>
+
+                    <path d="M 134 156 A 76 76 0 0 1 178 118" fill="none" stroke="#aeb6c4" stroke-width="8.5" stroke-linecap="round" opacity="0.56" />
+
+                    <path d="M 145 163 A 64 64 0 0 1 182 130" fill="none" stroke="#c8d0dc" stroke-width="3.2" stroke-linecap="round" opacity="0.38" />
+
+                    <circle cx="129" cy="173" r="4.4" fill="#b4bcc8" opacity="0.52" />
+
+                    <path d="M 267 224 A 78 78 0 0 1 226 268" fill="none" stroke="#9ea8b8" stroke-width="4.4" stroke-linecap="round" opacity="0.34" />
+
+                    <circle cx="200" cy="200" r="97" fill="url(#s_opticalHaloGrad)" />
+                </g>
+
+                <g filter="url(#s_faceGlow)">
+
+                    <circle cx="167" cy="193" r="9.2" fill="#23e388" />
+
+
+                    <circle class="eye-right-open" cx="233" cy="193" r="9.2" fill="#23e388" />
+
+
+                    <path class="eye-right-wink" d="M 223 194 Q 233 184 243 194" fill="none" stroke="#23e388" stroke-width="5.6" stroke-linecap="round" />
+
+                    <path class="smile-path" d="M 183 216 Q 200 233 217 216" fill="none" stroke="#23e388" stroke-width="6" stroke-linecap="round" />
+
+                    <path class="play-cheek" d="M 244 205 L 258 213.5 Q 260 214.8 258 216.1 L 244 224.6 Q 242 225.9 242 223.2 L 242 206.4 Q 242 203.7 244 205 Z" fill="#23e388" fill-opacity="0.46" />
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Cabecera principal -->
+    <header id="hdr">
+        <div class="brand" title="QuickClip V26">
+            <span id="hdrLogo" class="qlogo hl" style="visibility:hidden">
+                <svg viewBox="0 0 400 400" class="qsvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo animado de lente oscuro con carita sonriente">
+                    <defs>
+                        <clipPath id="h_lensGlassClip">
+                            <circle cx="200" cy="200" r="97" />
+                        </clipPath>
+
+                        <linearGradient id="h_outerBarrelGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+                            <stop offset="0%" stop-color="#2c2d33" />
+                            <stop offset="35%" stop-color="#1d1e22" />
+                            <stop offset="75%" stop-color="#131417" />
+                            <stop offset="100%" stop-color="#0c0d10" />
+                        </linearGradient>
+
+                        <linearGradient id="h_innerBezelRingGrad" x1="20%" y1="15%" x2="80%" y2="85%">
+                            <stop offset="0%" stop-color="#232429" />
+                            <stop offset="50%" stop-color="#151619" />
+                            <stop offset="100%" stop-color="#0a0b0d" />
+                        </linearGradient>
+
+                        <linearGradient id="h_bezelTopSheen" x1="10%" y1="5%" x2="70%" y2="65%">
+                            <stop offset="0%" stop-color="#6b6e78" stop-opacity="0.45" />
+                            <stop offset="50%" stop-color="#3a3c42" stop-opacity="0.18" />
+                            <stop offset="100%" stop-color="#111215" stop-opacity="0" />
+                        </linearGradient>
+
+                        <radialGradient id="h_glassGradient" cx="38%" cy="32%" r="68%">
+                            <stop offset="0%" stop-color="#171b24" />
+                            <stop offset="45%" stop-color="#0d0e15" />
+                            <stop offset="82%" stop-color="#08080e" />
+                            <stop offset="100%" stop-color="#050509" />
+                        </radialGradient>
+
+                        <radialGradient id="h_violetCoatingGrad" cx="62%" cy="22%" r="48%">
+                            <stop offset="0%" stop-color="#4e2982" stop-opacity="0.46" />
+                            <stop offset="55%" stop-color="#291547" stop-opacity="0.22" />
+                            <stop offset="100%" stop-color="#0d0e15" stop-opacity="0" />
+                        </radialGradient>
+
+                        <radialGradient id="h_emeraldCoatingGrad" cx="76%" cy="74%" r="46%">
+                            <stop offset="0%" stop-color="#129c62" stop-opacity="0.42" />
+                            <stop offset="55%" stop-color="#095937" stop-opacity="0.2" />
+                            <stop offset="100%" stop-color="#08080e" stop-opacity="0" />
+                        </radialGradient>
+
+                        <radialGradient id="h_opticalHaloGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="68%" stop-color="#090910" stop-opacity="0" />
+                            <stop offset="88%" stop-color="#141024" stop-opacity="0.32" />
+                            <stop offset="97%" stop-color="#050508" stop-opacity="0.72" />
+                            <stop offset="100%" stop-color="#030305" stop-opacity="0.92" />
+                        </radialGradient>
+
+                        <filter id="h_faceGlow" x="-25%" y="-25%" width="150%" height="150%">
+                            <feGaussianBlur stdDeviation="1.8" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                    </defs>
+
+
+
+                    <circle cx="200" cy="200" r="118" fill="url(#h_outerBarrelGrad)" stroke="#050507" stroke-width="2" />
+                    <circle cx="200" cy="200" r="116.5" fill="none" stroke="url(#h_bezelTopSheen)" stroke-width="1.2" />
+
+                    <circle cx="200" cy="200" r="111.5" fill="none" stroke="#08080a" stroke-width="2.2" />
+                    <circle cx="200" cy="200" r="110.2" fill="none" stroke="url(#h_bezelTopSheen)" stroke-width="0.9" />
+
+                    <circle cx="200" cy="200" r="105.5" fill="url(#h_innerBezelRingGrad)" stroke="#060608" stroke-width="1.5" />
+
+                    <circle cx="200" cy="200" r="100.5" fill="none" stroke="#070709" stroke-width="2" />
+                    <circle cx="200" cy="200" r="98.2" fill="none" stroke="#18191e" stroke-width="1.4" />
+
+                    <g clip-path="url(#h_lensGlassClip)">
+
+                        <circle cx="200" cy="200" r="97" fill="url(#h_glassGradient)" />
+
+                        <g class="optical-coating-ring">
+                            <circle cx="200" cy="200" r="97" fill="url(#h_violetCoatingGrad)" />
+                            <circle cx="200" cy="200" r="97" fill="url(#h_emeraldCoatingGrad)" />
+                            <circle cx="200" cy="200" r="88" fill="none" stroke="#3b2163" stroke-width="2.2" opacity="0.24" />
+                            <circle cx="200" cy="200" r="82" fill="none" stroke="#0e7c4d" stroke-width="1.8" opacity="0.2" />
+                        </g>
+
+                        <path d="M 134 156 A 76 76 0 0 1 178 118" fill="none" stroke="#aeb6c4" stroke-width="8.5" stroke-linecap="round" opacity="0.56" />
+
+                        <path d="M 145 163 A 64 64 0 0 1 182 130" fill="none" stroke="#c8d0dc" stroke-width="3.2" stroke-linecap="round" opacity="0.38" />
+
+                        <circle cx="129" cy="173" r="4.4" fill="#b4bcc8" opacity="0.52" />
+
+                        <path d="M 267 224 A 78 78 0 0 1 226 268" fill="none" stroke="#9ea8b8" stroke-width="4.4" stroke-linecap="round" opacity="0.34" />
+
+                        <circle cx="200" cy="200" r="97" fill="url(#h_opticalHaloGrad)" />
+                    </g>
+
+                    <g filter="url(#h_faceGlow)">
+
+                        <circle cx="167" cy="193" r="9.2" fill="#23e388" />
+
+
+                        <circle class="eye-right-open" cx="233" cy="193" r="9.2" fill="#23e388" />
+
+
+                        <path class="eye-right-wink" d="M 223 194 Q 233 184 243 194" fill="none" stroke="#23e388" stroke-width="5.6" stroke-linecap="round" />
+
+                        <path class="smile-path" d="M 183 216 Q 200 233 217 216" fill="none" stroke="#23e388" stroke-width="6" stroke-linecap="round" />
+
+                        <path class="play-cheek" d="M 244 205 L 258 213.5 Q 260 214.8 258 216.1 L 244 224.6 Q 242 225.9 242 223.2 L 242 206.4 Q 242 203.7 244 205 Z" fill="#23e388" fill-opacity="0.46" />
+                    </g>
+                </svg>
+            </span>
+            <span class="bn">Quick<b>Clip</b></span>
+        </div>
+        <span class="sep"></span>
+        <div class="tabs" id="ltabs">
+            <button data-l="lm" class="on">Medios</button>
+            <button data-l="ls">Subtítulos</button>
+            <button data-l="lt">Texto</button>
+            <button data-l="le">Efectos</button>
+            <button data-l="la">Audio</button>
+            <button data-l="lq">Sonidos</button>
+            <button data-l="lg">GIFs</button>
+            <button data-l="lf">Formas</button>
+            <button data-l="lx">Transiciones</button>
+        </div>
+        <span class="sep"></span>
+        <button id="un" title="Deshacer (Ctrl+Z)">↶ Deshacer</button>
+        <button id="re" title="Rehacer (Ctrl+Y)">↷ Rehacer</button>
+        <span class="sep"></span>
+        <button id="tgl" title="Ocultar / mostrar biblioteca (arrastra su borde para cambiar el ancho)">◧</button>
+        <button id="tgr" title="Ocultar / mostrar inspector (arrastra su borde para cambiar el ancho)">◨</button>
+        <button id="tgp" title="Maximizar la línea de tiempo (oculta la previsualización)">⬒</button>
+        <button id="tgt" title="Colapsar la línea de tiempo (maximiza la previsualización)">⬓</button>
+        <button id="kb" title="Atajos de teclado">⌨ Atajos</button>
+        <button id="sv" title="Guardar proyecto (Ctrl+S)">Guardar</button>
+        <button id="op" title="Abrir proyecto">Abrir</button>
+        <input type="file" id="pf" accept=".qclip,.json" class="hide">
+        <span class="sep"></span>
+        <button id="mm" title="Silenciar monitor (no afecta a la exportación)">🔊</button>
+        <input type="range" id="mv" min="0" max="150" value="100" title="Volumen del monitor">
+        <div id="vu" title="Nivel de salida"><i id="vui"></i></div>
+        <span style="flex:1"></span>
+        <span class="mu">Exportar</span>
+        <select id="ea"><option value="16:9">16:9 Widescreen</option><option value="9:16">9:16 Vertical</option><option value="1:1">1:1 Cuadrado</option><option value="21:9">21:9 Ultrawide</option></select>
+        <select id="res"><option value="720">720p</option><option value="1080">1080p</option><option value="2160">4K</option></select>
+        <button class="pri" id="ex">Exportar video</button>
+    </header>
+
+    <!-- Panel izquierdo: Biblioteca -->
+    <aside id="lib" class="p">
+        <div id="lm">
+            <button class="pri" style="width:100%" id="imp">Importar medios</button>
+            <input type="file" id="fi" multiple accept=".mp4,.webm,.png,.jpg,.jpeg,.mp3,.wav,video/*,image/*,audio/*" class="hide">
+            <div id="al"></div>
+        </div>
+        <div id="ls" class="hide">
+            <div class="r2">Inicio <input type="number" id="ss" step="0.1" min="0"> Fin <input type="number" id="se" step="0.1" min="0"></div>
+            <textarea id="stx" rows="3" style="width:100%" placeholder="Texto del subtítulo"></textarea>
+            <button class="pri" style="width:100%;margin-top:6px" id="sa">Añadir subtítulo</button>
+            <div id="sl"></div>
+        </div>
+        <div id="lt" class="hide">
+            <button style="width:100%" id="addT">Añadir capa de texto</button>
+        </div>
+        <div id="le" class="hide"></div>
+        <div id="la" class="hide"></div>
+        <div id="lq" class="hide"></div>
+        <div id="lg" class="hide"></div>
+        <div id="lf" class="hide"></div>
+        <div id="lx" class="hide"></div>
+    </aside>
+
+    <!-- Panel central: Escenario / Vista previa -->
+    <main id="stage">
+        <div id="cvw">
+            <canvas id="cv" width="1280" height="720"></canvas>
+            <div id="gz"><div class="mvb"></div><b class="rl"></b><i data-h="rot" class="rh"></i><i data-h="nw" style="left:0;top:0;cursor:nwse-resize"></i><i data-h="n" style="left:50%;top:0;cursor:ns-resize"></i><i data-h="ne" style="left:100%;top:0;cursor:nesw-resize"></i><i data-h="e" style="left:100%;top:50%;cursor:ew-resize"></i><i data-h="se" style="left:100%;top:100%;cursor:nwse-resize"></i><i data-h="s" style="left:50%;top:100%;cursor:ns-resize"></i><i data-h="sw" style="left:0;top:100%;cursor:nesw-resize"></i><i data-h="w" style="left:0;top:50%;cursor:ew-resize"></i></div>
+            <div id="ov"><button id="fit">Ajustar</button><button id="fill">Rellenar</button><button id="flip">Voltear</button>Escala %<input type="number" id="scn" value="100" min="1" max="5000"><button data-pip="-1,-1">PiP ↖</button><button data-pip="1,-1">↗</button><button data-pip="-1,1">↙</button><button data-pip="1,1">↘</button><button data-pip="0,0">100%</button></div>
+            <div id="empty"><div><div style="font-size:44px;opacity:.5">🎬</div><b style="color:#ddd">Arrastra tus archivos aquí</b><br>o pulsa «Importar medios»<br><small>MP4, WebM, PNG, JPG, MP3, WAV</small></div></div>
+        </div>
+        <div class="bar">
+            <button id="sk0">⏮</button>
+            <button id="pl">▶</button>
+            <button id="st">■</button>
+            <button id="sk1">⏭</button>
+            <input type="range" id="scr" min="0" max="1000" value="0">
+            <span id="tc">0:00.0 / 0:00.0</span>
+            <select id="ar"><option value="16:9">Vista previa 16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option><option value="21:9">21:9</option></select>
+        </div>
+    </main>
+
+    <!-- Panel derecho: Inspector -->
+    <aside id="ins" class="p">
+        <h4>Propiedades</h4>
+        <div id="none"><div style="text-align:center;color:#8a8a96;padding:36px 10px;line-height:1.7"><div style="font-size:34px;opacity:.5">🎛</div>Selecciona un clip en la línea de tiempo para editar sus propiedades.</div></div>
+        <div id="pn" class="hide">
+            <div id="lkn" class="hide">🔒 La pista de este clip está bloqueada. Desbloquéala en la cabecera de la pista para editarlo.</div>
+            <div class="tabs" id="tabs"></div>
+            <div id="panes"></div>
+        </div>
+    </aside>
+
+    <!-- Línea de tiempo -->
+    <section id="tl">
+        <div id="rz" title="Arrastra para cambiar el tamaño de la línea de tiempo (doble clic: restablecer)"></div>
+        <div id="tb">
+            <button id="sp" title="Dividir en el cursor (S)">Dividir (S)</button>
+            <button id="del" title="Eliminar clip (Supr)">Eliminar</button>
+            <button id="rvt">Invertir clip seleccionado</button>
+            <span class="sep"></span>
+            <button id="atp" title="Añadir una pista nueva (elige el tipo: vídeo, audio, texto, formas o subtítulos)">＋ Pista ▾</button>
+            <button id="lkb" title="Vincular / desvincular el audio y el vídeo del clip seleccionado">🔗 Vincular</button>
+            <button id="sab" title="Separar el audio de un vídeo en su propia pista (vinculado)">Separar audio</button>
+            <button id="mic" title="Grabar audio con el micrófono">🎙 Grabar</button>
+            <span class="sep"></span>
+            <button id="mka" title="Añadir marcador en el cursor (M). También: clic en la franja superior de la regla">⚑ Marcador (M)</button>
+            <button id="mkc" title="Eliminar todos los marcadores">✕ ⚑</button>
+            <button id="mag" class="on" title="Imanes de ajuste (mantén Alt para desactivarlos al arrastrar)">🧲 Imán</button>
+            <span class="sep"></span>
+            <button id="prb" title="Simula el pre-renderizado de los tramos con filtros pesados">⚡ Pre-render</button>
+            <span id="rbs"></span>
+            <span style="flex:1"></span>
+            <span class="tlm"><button id="pl2">▶</button><span id="tc2">0:00.0</span></span>
+            <button id="zf" title="Ajustar zoom a todo el proyecto">Ajustar zoom</button>
+            <button id="zi" title="Acercar (+)">+</button>
+            <button id="zo" title="Alejar (−)">−</button>
+        </div>
+        <div id="sc">
+            <div id="in"><div id="ru"></div><div id="rows"></div><div id="mkv"></div><div id="sg"></div><div id="ph"></div></div>
+        </div>
+    </section>
+
+    <!-- Divisores redimensionables -->
+    <div class="rzv" id="rzl" title="Arrastra para cambiar el ancho (doble clic: restablecer)"></div>
+    <div class="rzv" id="rzr" title="Arrastra para cambiar el ancho (doble clic: restablecer)"></div>
+
+    <!-- Toast notifications -->
+    <div id="toast"></div>
+    <div id="tmenu" class="hide"></div>
+
+    <!-- Cargar módulos JS -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

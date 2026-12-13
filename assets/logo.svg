@@ -1,0 +1,88 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-label="Logo animado de lente oscuro con carita sonriente">
+  <defs>
+    <clipPath id="f_lensGlassClip">
+      <circle cx="200" cy="200" r="97" />
+    </clipPath>
+
+    <linearGradient id="f_outerBarrelGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#2c2d33" />
+      <stop offset="35%" stop-color="#1d1e22" />
+      <stop offset="75%" stop-color="#131417" />
+      <stop offset="100%" stop-color="#0c0d10" />
+    </linearGradient>
+
+    <linearGradient id="f_innerBezelRingGrad" x1="20%" y1="15%" x2="80%" y2="85%">
+      <stop offset="0%" stop-color="#232429" />
+      <stop offset="50%" stop-color="#151619" />
+      <stop offset="100%" stop-color="#0a0b0d" />
+    </linearGradient>
+
+    <linearGradient id="f_bezelTopSheen" x1="10%" y1="5%" x2="70%" y2="65%">
+      <stop offset="0%" stop-color="#6b6e78" stop-opacity="0.45" />
+      <stop offset="50%" stop-color="#3a3c42" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#111215" stop-opacity="0" />
+    </linearGradient>
+
+    <radialGradient id="f_glassGradient" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#171b24" />
+      <stop offset="45%" stop-color="#0d0e15" />
+      <stop offset="82%" stop-color="#08080e" />
+      <stop offset="100%" stop-color="#050509" />
+    </radialGradient>
+
+    <radialGradient id="f_violetCoatingGrad" cx="62%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#4e2982" stop-opacity="0.46" />
+      <stop offset="55%" stop-color="#291547" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0d0e15" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="f_emeraldCoatingGrad" cx="76%" cy="74%" r="46%">
+      <stop offset="0%" stop-color="#129c62" stop-opacity="0.42" />
+      <stop offset="55%" stop-color="#095937" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#08080e" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="f_opticalHaloGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="68%" stop-color="#090910" stop-opacity="0" />
+      <stop offset="88%" stop-color="#141024" stop-opacity="0.32" />
+      <stop offset="97%" stop-color="#050508" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#030305" stop-opacity="0.92" />
+    </radialGradient>
+
+    <filter id="f_faceGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="1.8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <circle cx="200" cy="200" r="118" fill="url(#f_outerBarrelGrad)" stroke="#050507" stroke-width="2" />
+  <circle cx="200" cy="200" r="116.5" fill="none" stroke="url(#f_bezelTopSheen)" stroke-width="1.2" />
+  <circle cx="200" cy="200" r="111.5" fill="none" stroke="#08080a" stroke-width="2.2" />
+  <circle cx="200" cy="200" r="110.2" fill="none" stroke="url(#f_bezelTopSheen)" stroke-width="0.9" />
+  <circle cx="200" cy="200" r="105.5" fill="url(#f_innerBezelRingGrad)" stroke="#060608" stroke-width="1.5" />
+  <circle cx="200" cy="200" r="100.5" fill="none" stroke="#070709" stroke-width="2" />
+  <circle cx="200" cy="200" r="98.2" fill="none" stroke="#18191e" stroke-width="1.4" />
+
+  <g clip-path="url(#f_lensGlassClip)">
+    <circle cx="200" cy="200" r="97" fill="url(#f_glassGradient)" />
+    <g class="optical-coating-ring">
+      <circle cx="200" cy="200" r="97" fill="url(#f_violetCoatingGrad)" />
+      <circle cx="200" cy="200" r="97" fill="url(#f_emeraldCoatingGrad)" />
+      <circle cx="200" cy="200" r="88" fill="none" stroke="#3b2163" stroke-width="2.2" opacity="0.24" />
+      <circle cx="200" cy="200" r="82" fill="none" stroke="#0e7c4d" stroke-width="1.8" opacity="0.2" />
+    </g>
+    <path d="M 134 156 A 76 76 0 0 1 178 118" fill="none" stroke="#aeb6c4" stroke-width="8.5" stroke-linecap="round" opacity="0.56" />
+    <path d="M 145 163 A 64 64 0 0 1 182 130" fill="none" stroke="#c8d0dc" stroke-width="3.2" stroke-linecap="round" opacity="0.38" />
+    <circle cx="129" cy="173" r="4.4" fill="#b4bcc8" opacity="0.52" />
+    <path d="M 267 224 A 78 78 0 0 1 226 268" fill="none" stroke="#9ea8b8" stroke-width="4.4" stroke-linecap="round" opacity="0.34" />
+    <circle cx="200" cy="200" r="97" fill="url(#f_opticalHaloGrad)" />
+  </g>
+
+  <g filter="url(#f_faceGlow)">
+    <circle cx="167" cy="193" r="9.2" fill="#23e388" />
+    <circle class="eye-right-open" cx="233" cy="193" r="9.2" fill="#23e388" />
+    <path class="eye-right-wink" d="M 223 194 Q 233 184 243 194" fill="none" stroke="#23e388" stroke-width="5.6" stroke-linecap="round" />
+    <path class="smile-path" d="M 183 216 Q 200 233 217 216" fill="none" stroke="#23e388" stroke-width="6" stroke-linecap="round" />
+    <path class="play-cheek" d="M 244 205 L 258 213.5 Q 260 214.8 258 216.1 L 244 224.6 Q 242 225.9 242 223.2 L 242 206.4 Q 242 203.7 244 205 Z" fill="#23e388" fill-opacity="0.46" />
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+{
+  "name": "quickclip",
+  "version": "26.0.0",
+  "description": "Editor de video completo en el navegador - Sin instalaciones, sin servidores, sin límites",
+  "main": "js/main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "echo 'No build step required - pure HTML/CSS/JS'",
+    "test": "echo 'Open index.html in browser to test'",
+    "deploy": "gh-pages -d .",
+    "postinstall": "echo '✅ QuickClip listo. Ejecuta: npm run dev'"
+  },
+  "keywords": [
+    "video-editor",
+    "browser",
+    "webgl",
+    "webaudio",
+    "ffmpeg",
+    "whisper",
+    "mediapipe"
+  ],
+  "author": "Federico Pantalone",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FedericoPantalone/Quickclip"
+  },
+  "bugs": {
+    "url": "https://github.com/FedericoPantalone/Quickclip/issues"
+  },
+  "homepage": "https://github.com/FedericoPantalone/Quickclip#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Firefox versions",
+    "last 2 Edge versions",
+    "last 2 Safari versions"
+  ]
+}

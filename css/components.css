@@ -1,0 +1,706 @@
+/**
+ * QuickClip - Componentes UI adicionales
+ * @version 26
+ */
+
+/* ===== Animaciones del logo ===== */
+.qlogo .smile-path {
+    transform-origin: 200px 215px;
+    animation: gentleSmile 3.2s ease-in-out infinite;
+}
+
+@keyframes gentleSmile {
+    0%, 100% { transform: scale(1) translateY(0); }
+    50% { transform: scale(1.08, 1.15) translateY(.8px); }
+}
+
+.qlogo .play-cheek {
+    transform-origin: 241px 212px;
+    animation: playCheekBob 3.2s ease-in-out infinite;
+}
+
+@keyframes playCheekBob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(1.2px, -.8px) scale(1.06); }
+}
+
+.qlogo .optical-coating-ring {
+    transform-origin: 200px 200px;
+    animation: lensPulse 4.5s ease-in-out infinite;
+}
+
+@keyframes lensPulse {
+    0%, 100% { transform: scale(1); opacity: .92; }
+    50% { transform: scale(1.012); opacity: 1; }
+}
+
+.qlogo .eye-right-open {
+    transform-origin: 229px 192px;
+    transition: transform .12s cubic-bezier(.4, 0, .2, 1), opacity .1s ease;
+}
+
+.qlogo .eye-right-wink {
+    transform-origin: 229px 192px;
+    opacity: 0;
+    transform: scaleY(.2);
+    transition: transform .12s cubic-bezier(.34, 1.56, .64, 1), opacity .1s ease;
+}
+
+.qlogo.is-winking .eye-right-open {
+    transform: scaleY(.05);
+    opacity: 0;
+}
+
+.qlogo.is-winking .eye-right-wink {
+    opacity: 1;
+    transform: scaleY(1);
+}
+
+.qlogo.is-winking .smile-path {
+    animation: none;
+    transform: scale(1.16, 1.24) translateY(1px);
+    transition: transform .15s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* ===== Efectos: miniaturas ===== */
+.fx .th {
+    position: relative;
+    aspect-ratio: 16/9;
+    border-radius: 5px;
+    background: #000 var(--dog) center/cover;
+    overflow: hidden;
+}
+
+.fx canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* ===== Transiciones: tarjetas ===== */
+.trt {
+    cursor: grab;
+    border-radius: 8px;
+    padding: 6px;
+    background: #262626;
+    text-align: center;
+    transition: background .15s;
+}
+
+.trt:hover {
+    background: #2e2e34;
+    box-shadow: 0 0 0 1px var(--ac);
+}
+
+.trt .tg {
+    font-size: 22px;
+    line-height: 34px;
+    height: 36px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #2c2c44, #3b2c58);
+}
+
+.trt span {
+    display: block;
+    font-size: 11px;
+    margin-top: 4px;
+    color: #c8c8d0;
+}
+
+/* ===== Efectos aplicados ===== */
+.fxc {
+    background: #262626;
+    border-radius: 6px;
+    padding: 6px;
+    margin-top: 6px;
+}
+
+.fxc.sel {
+    outline: 1px solid var(--ac);
+}
+
+.fxh {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.fxh b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fxh small {
+    color: var(--mu);
+    white-space: nowrap;
+}
+
+.fxe {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    padding-left: 6px;
+}
+
+.fxe span {
+    flex: 1;
+}
+
+.fxe.off span {
+    opacity: .45;
+    text-decoration: line-through;
+}
+
+.fxe button {
+    padding: 1px 6px;
+}
+
+.sl label > span:last-child button {
+    padding: 1px 6px;
+    margin-left: 3px;
+}
+
+/* ===== Selector de fuentes ===== */
+#fpm {
+    position: fixed;
+    z-index: 9999;
+    background: #1e1e1e;
+    border: 1px solid #38383e;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px #000a;
+    max-height: 250px;
+    overflow: auto;
+    min-width: 230px;
+}
+
+#fpm > div {
+    padding: 6px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+#fpm > div:hover {
+    background: #2e2e34;
+}
+
+/* ===== Editor de curvas ===== */
+.curve-canvas {
+    margin-top: 6px;
+    border: 1px solid #38383e;
+    border-radius: 6px;
+    background: #161618;
+    cursor: crosshair;
+    touch-action: none;
+    width: 160px;
+    height: 160px;
+}
+
+/* ===== Herramientas de texto enriquecido ===== */
+.rich-tools {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 3px 0;
+    font-size: 11px;
+}
+
+.rich-tools button {
+    padding: 1px 6px;
+}
+
+.rich-tools input[type=color] {
+    width: 26px;
+    height: 22px;
+    padding: 0;
+}
+
+/* ===== Pistas de audio: forma de onda ===== */
+.clip[style*="background-image"] {
+    background-size: auto 100%;
+    background-repeat: repeat-x;
+}
+
+/* ===== Marcadores ===== */
+.mk {
+    position: absolute;
+    top: 0;
+    height: 16px;
+    cursor: ew-resize;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    gap: 3px;
+    font-size: 10px;
+    color: var(--c);
+    white-space: nowrap;
+    margin-left: -5px;
+}
+
+.mk i {
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 12px solid var(--c);
+    flex: none;
+}
+
+.mk span {
+    line-height: 11px;
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mkln {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dashed var(--c);
+    opacity: .55;
+}
+
+/* ===== Zoom de previsualización ===== */
+.zoom-bar {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: 35;
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    background: #000a;
+    border-radius: 8px;
+    padding: 3px 5px;
+    font-size: 11px;
+    color: #ddd;
+}
+
+.zoom-bar button {
+    padding: 1px 7px;
+    min-width: 24px;
+}
+
+.zoom-bar span {
+    min-width: 36px;
+    text-align: center;
+}
+
+/* ===== Efectos globales ===== */
+.gfxbar {
+    margin-bottom: 6px;
+}
+
+.gfxbar > div:first-child {
+    font-size: 11px;
+    color: #8a8a96;
+    margin-bottom: 3px;
+}
+
+.gfxbar > div:nth-child(2) {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.gfxbar button[data-m] {
+    padding: 4px 8px;
+}
+
+.gfxbar button[data-m].on {
+    outline: 2px solid var(--ac);
+    background: #2d2850;
+}
+
+.gfxbox {
+    display: none;
+    background: #222;
+    border-radius: 6px;
+    padding: 5px;
+}
+
+.gfxbox > b {
+    font-size: 11px;
+}
+
+/* ===== Silencios (corte de silencios) ===== */
+#silbands {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 6;
+}
+
+#silbands > div {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    pointer-events: none;
+}
+
+#silbands > div > div {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 16px;
+    height: 16px;
+    line-height: 16px;
+    text-align: center;
+    font-size: 11px;
+    border-radius: 8px;
+    padding: 0 3px;
+    pointer-events: auto;
+    cursor: pointer;
+    color: #fff;
+}
+
+#silp {
+    position: fixed;
+    right: 12px;
+    top: 64px;
+    width: 390px;
+    max-height: 80vh;
+    overflow: auto;
+    background: #1e1e1e;
+    border: 1px solid #e74c3c;
+    border-radius: 12px;
+    padding: 12px;
+    z-index: 9000;
+    color: #e8e8ee;
+    font-size: 12px;
+    box-shadow: 0 10px 30px #000a;
+}
+
+/* ===== Tutorial / Ayuda ===== */
+.tour-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+}
+
+.tour-overlay .th_ {
+    position: fixed;
+    pointer-events: none;
+    transition: all .25s;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, .72), 0 0 0 3px #a29bfe inset;
+}
+
+.tour-overlay .tc_ {
+    position: fixed;
+    width: 340px;
+    max-width: 92vw;
+    background: #1e1e1e;
+    border: 1px solid #6c5ce7;
+    border-radius: 12px;
+    padding: 14px;
+    color: #e8e8ee;
+    font-size: 13px;
+    line-height: 1.45;
+    box-shadow: 0 10px 30px #000a;
+}
+
+.tour-overlay .tc_ button {
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+/* ===== Botones de ayuda ===== */
+.qh {
+    width: 20px !important;
+    height: 20px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    flex: none !important;
+}
+
+/* ===== Diálogos modales ===== */
+.modal-bg {
+    position: fixed;
+    inset: 0;
+    background: #000a;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-box {
+    background: #1e1e1e;
+    border: 1px solid #38383e;
+    border-radius: 10px;
+    padding: 14px;
+    width: 520px;
+    max-width: 94vw;
+    max-height: 88vh;
+    overflow: auto;
+    color: #e8e8ee;
+    font-size: 13px;
+}
+
+.modal-box > div:first-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.modal-box b {
+    font-size: 15px;
+}
+
+.modal-box button {
+    padding: 6px 12px;
+}
+
+/* ===== Gizmo de transformación ===== */
+#gz {
+    position: absolute;
+    display: none;
+    z-index: 5;
+    pointer-events: none;
+    border: 1.5px solid #a99bff;
+    touch-action: none;
+}
+
+#gz.on {
+    display: block;
+}
+
+#gz .mvb {
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    cursor: move;
+}
+
+#gz i {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    margin: -6px 0 0 -6px;
+    background: #fff;
+    border: 2px solid #6c5ce7;
+    border-radius: 3px;
+    pointer-events: auto;
+    z-index: 2;
+}
+
+#gz i.rh {
+    left: 50%;
+    top: -30px;
+    border-radius: 50%;
+    cursor: grab;
+}
+
+#gz b.rl {
+    position: absolute;
+    left: 50%;
+    top: -26px;
+    height: 26px;
+    border-left: 1.5px solid #a99bff;
+}
+
+/* ===== Seguimiento / Tracking ===== */
+#trkov {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+#trkov > div:first-child {
+    position: absolute;
+    border: 2px dashed #00e0ff;
+    background: rgba(0, 224, 255, .12);
+    display: none;
+    pointer-events: none;
+}
+
+#trkov > div:last-child {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    background: #000c;
+    color: #fff;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+#trkbx {
+    position: absolute;
+    z-index: 25;
+    pointer-events: none;
+    display: none;
+    border: 2px solid #39ff88;
+    box-shadow: 0 0 0 1px #000a;
+    box-sizing: border-box;
+}
+
+/* ===== Formas: dibujo ===== */
+#shpov {
+    position: absolute;
+    inset: 0;
+    z-index: 41;
+    display: none;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+#shpov svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+#shpov > div:last-child {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    background: #000c;
+    color: #fff;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+/* ===== Formas: edición de nodos ===== */
+#shnsv {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 33;
+    overflow: visible;
+}
+
+/* ===== Trayectoria / Path ===== */
+#trksvg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 31;
+    overflow: visible;
+}
+
+/* ===== Mover palabras subtítulo ===== */
+#wov {
+    position: absolute;
+    inset: 0;
+    z-index: 36;
+    display: none;
+    cursor: move;
+    touch-action: none;
+}
+
+#wov > div {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    background: #000c;
+    color: #fff;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+/* ===== Indicador de arrastre de pistas ===== */
+#tdi {
+    position: fixed;
+    height: 3px;
+    background: #6c5ce7;
+    box-shadow: 0 0 6px #6c5ce7;
+    z-index: 60;
+    pointer-events: none;
+    display: none;
+}
+
+.row.tdr {
+    opacity: .55;
+}
+
+/* ===== Marco de vídeo en previsualización ===== */
+#frm {
+    position: absolute;
+    z-index: 20;
+    pointer-events: none;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #000c, 0 0 0 2px #6c5ce7, 0 0 16px #0009;
+    box-sizing: content-box;
+}
+
+/* ===== Toast ===== */
+#toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 20px);
+    background: #2b2b33;
+    border: 1px solid var(--ac);
+    padding: 10px 16px;
+    border-radius: 8px;
+    opacity: 0;
+    transition: .25s;
+    pointer-events: none;
+    z-index: 99;
+    max-width: 80vw;
+    text-align: center;
+}
+
+#toast.on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* ===== Drag & Drop ===== */
+body.dz::after {
+    content: "Suelta los archivos para importarlos";
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #6c5ce733;
+    font-size: 22px;
+    font-weight: 600;
+    z-index: 98;
+    pointer-events: none;
+    border: 3px dashed var(--ac);
+}
+
+/* ===== Scrollbar personalizada ===== */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: #3a3a42; border-radius: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ===== Focus visible ===== */
+*:focus-visible {
+    outline: 2px solid var(--ac2);
+    outline-offset: 1px;
+}
+
+/* ===== Responsive adjustments ===== */
+@media (max-width: 1200px) {
+    .fxg { grid-template-columns: 1fr; }
+}

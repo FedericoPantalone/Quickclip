@@ -1,0 +1,144 @@
+/**
+ * QuickClip - Animaciones y keyframes
+ * @version 26
+ */
+
+/* ===== Animaciones del logo ===== */
+@keyframes gentleSmile {
+    0%, 100% { transform: scale(1) translateY(0); }
+    50% { transform: scale(1.08, 1.15) translateY(.8px); }
+}
+
+@keyframes playCheekBob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(1.2px, -.8px) scale(1.06); }
+}
+
+@keyframes lensPulse {
+    0%, 100% { transform: scale(1); opacity: .92; }
+    50% { transform: scale(1.012); opacity: 1; }
+}
+
+@keyframes splIn {
+    from { opacity: 0; transform: scale(.55); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* ===== Pulso para render bar ===== */
+@keyframes pulse {
+    to { opacity: .45; }
+}
+
+/* ===== Transiciones de UI ===== */
+.p {
+    transition: padding .28s var(--ease), border-width .28s var(--ease), opacity .2s;
+}
+
+.p.col0 {
+    transition: padding .28s var(--ease), border-width .28s var(--ease), opacity .2s, visibility 0s linear .28s;
+}
+
+body.anim {
+    transition: grid-template-columns .28s var(--ease), grid-template-rows .28s var(--ease);
+}
+
+body.anim .rzv {
+    transition: left .28s var(--ease), right .28s var(--ease), bottom .28s var(--ease);
+}
+
+#stage {
+    transition: opacity .2s, padding .28s var(--ease);
+}
+
+#ov {
+    transition: opacity .2s;
+}
+
+.clip {
+    transition: filter .12s;
+}
+
+.tadd {
+    transition: opacity .12s;
+}
+
+.fx {
+    transition: background .15s;
+}
+
+.trt {
+    transition: background .15s;
+}
+
+.tbt button {
+    transition: opacity .15s;
+}
+
+button {
+    transition: background .15s, border-color .15s, transform .05s;
+}
+
+#splash {
+    transition: background .9s ease, backdrop-filter .9s ease, -webkit-backdrop-filter .9s ease;
+}
+
+#splLogo {
+    transition: transform .85s cubic-bezier(.65, 0, .25, 1);
+}
+
+.qlogo .eye-right-open {
+    transition: transform .12s cubic-bezier(.4, 0, .2, 1), opacity .1s ease;
+}
+
+.qlogo .eye-right-wink {
+    transition: transform .12s cubic-bezier(.34, 1.56, .64, 1), opacity .1s ease;
+}
+
+.qlogo.is-winking .smile-path {
+    transition: transform .15s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* ===== Animaciones de entrada/salida ===== */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes slideInUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slideInDown {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes scaleIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* ===== Clases de utilidad para animaciones ===== */
+.animate-fade-in { animation: fadeIn .2s ease-out; }
+.animate-fade-out { animation: fadeOut .2s ease-in; }
+.animate-slide-up { animation: slideInUp .3s ease-out; }
+.animate-slide-down { animation: slideInDown .3s ease-out; }
+.animate-scale-in { animation: scaleIn .2s ease-out; }
+
+/* ===== Reducir movimiento ===== */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
