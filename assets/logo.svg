@@ -80,8 +80,12 @@
 
   <g filter="url(#f_faceGlow)">
     <circle cx="167" cy="193" r="9.2" fill="#23e388" />
-    <circle class="eye-right-open" cx="233" cy="193" r="9.2" fill="#23e388" />
-    <path class="eye-right-wink" d="M 223 194 Q 233 184 243 194" fill="none" stroke="#23e388" stroke-width="5.6" stroke-linecap="round" />
+    <circle class="eye-right-open" cx="233" cy="193" r="9.2" fill="#23e388">
+      <animate attributeName="r" values="9.2;9.2;9.2;2;9.2;9.2" keyTimes="0;.82;.84;.88;.90;1" dur="3.2s" repeatCount="indefinite" />
+    </circle>
+    <path class="eye-right-wink" d="M 223 194 Q 233 184 243 194" fill="none" stroke="#23e388" stroke-width="5.6" stroke-linecap="round" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.82;.84;.88;.90;1" dur="3.2s" repeatCount="indefinite" />
+    </path>
     <path class="smile-path" d="M 183 216 Q 200 233 217 216" fill="none" stroke="#23e388" stroke-width="6" stroke-linecap="round" />
     <path class="play-cheek" d="M 244 205 L 258 213.5 Q 260 214.8 258 216.1 L 244 224.6 Q 242 225.9 242 223.2 L 242 206.4 Q 242 203.7 244 205 Z" fill="#23e388" fill-opacity="0.46" />
   </g>

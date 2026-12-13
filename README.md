@@ -7,7 +7,10 @@
 ## 🚀 ABRIR LA APP AHORA
 
 ### 🌐 Opción A: GitHub Pages (Online, gratis, sin instalar nada)
-> **Próximamente** — Despliegue automático en: `https://federicopantalone.github.io/Quickclip/`
+
+[![Abrir QuickClip](https://img.shields.io/badge/ABRIR_QUICKCLIP-6c5ce7?style=for-the-badge&logo=google-chrome&logoColor=white)](https://federicopantalone.github.io/Quickclip/)
+
+> También puedes abrir directamente: **https://federicopantalone.github.io/Quickclip/**
 
 ### 💻 Opción B: En tu PC (Recomendado para desarrollo)
 
@@ -177,10 +180,6 @@ quickclip/
 - `WebAssembly` (para modelos IA)
 - `File System Access API` (opcional, para guardar directo)
 
-## 📄 Licencia
-
-MIT License - Ver [LICENSE](LICENSE)
-
 ## 🤝 Contribuir
 
 1. Fork del repo
@@ -203,17 +202,9 @@ MIT License - Ver [LICENSE](LICENSE)
   <img
     src="assets/logo.svg"
     width="30"
+    height="30"
     alt="QuickClip Logo"
-    style="animation: quickclip-wink 3.2s ease-in-out infinite;"
   />
   <br/>
   <strong>Hecho con ❤️ para creadores de contenido</strong>
 </div>
-
-<style>
-@keyframes quickclip-wink {
-  0%, 82%, 100% { transform: scale(1) rotate(0deg); }
-  84%, 88% { transform: scale(.96, .08) rotate(-2deg); }
-  90%, 94% { transform: scale(1.04) rotate(2deg); }
-}
-</style>
