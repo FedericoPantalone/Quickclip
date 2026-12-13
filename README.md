@@ -6,88 +6,55 @@
   <strong>Editor de vídeo completo en el navegador</strong>
 </div>
 
-## Abrir QuickClip
+---
 
-La app debe servirse por HTTP o HTTPS. No se debe abrir haciendo doble clic sobre `index.html`.
+## 🚀 Abrir QuickClip ahora
 
-### En GitHub Pages
+### 🌐 **En la web (sin instalar nada)**
+**[Abrir QuickClip →](https://federicopantalone.github.io/Quickclip/)**
 
-Abre la versión publicada aquí:
+### 💻 **En tu ordenador**
 
-[**Abrir QuickClip**](https://federicopantalone.github.io/Quickclip/)
+| Sistema | Cómo abrir |
+|---------|------------|
+| **Windows** | Doble clic en `start.bat` |
+| **Linux / Mac** | `./start.sh` en terminal |
+| **Cualquiera** | `python -m http.server 8000` y abre `http://localhost:8000` |
 
-### En Windows
+> ⚠️ **Importante:** No hagas doble clic en `index.html` directamente. La app necesita un servidor web local (HTTP/HTTPS) para funcionar.
 
-Haz doble clic en `start.bat`.
+---
 
-El navegador abrirá automáticamente:
+## 🎬 Qué puedes hacer
 
-`http://localhost:8080`
+- **Importar** vídeos, audios, imágenes y GIFs (arrastrar y soltar)
+- **Cortar, mover, recortar** clips en la línea de tiempo multipista
+- **Añadir texto, subtítulos, formas** y animarlos
+- **50+ efectos visuales:** VHS, glitch, cinemático, rotoscopia, IA persona, etc.
+- **Efectos de audio:** ecualizador, compresor, reverb, reducción de ruido
+- **Subtítulos automáticos** con Whisper (100% local en tu navegador)
+- **Exportar** a MP4 (H.264) o WebM en 720p, 1080p o 4K
 
-Para detener el servidor, pulsa `Ctrl+C` en la ventana que se abre.
+---
 
-### En Linux o macOS
-
-```bash
-chmod +x start.sh
-./start.sh
-```
-
-### Con Node.js
-
-```bash
-npm install
-npm run dev
-```
-
-Luego abre:
-
-`http://localhost:8080`
-
-### Con Python
-
-```bash
-python -m http.server 8000
-```
-
-Luego abre:
-
-`http://localhost:8000`
-
-## Archivos principales
-
-- `index.html`: aplicación completa.
-- `quickclip_V26.html`: copia de respaldo de la versión original.
-- `css/`: estilos y animaciones.
-- `js/`: archivos modulares experimentales; la aplicación principal actualmente usa `quickclip_V26.html` con su código integrado.
-- `assets/logo.svg`: logo animado de QuickClip.
-- `start.bat`: iniciador para Windows.
-- `start.sh`: iniciador para Linux y macOS.
-
-## Uso rápido
-
-1. Arrastra un vídeo, audio, imagen o GIF a la biblioteca.
-2. Añade el archivo a la línea de tiempo.
-3. Selecciona el clip para editarlo en el inspector.
-4. Usa efectos, transiciones, texto, subtítulos o formas.
-5. Pulsa **Exportar vídeo** al finalizar.
-
-## Atajos principales
+## ⌨️ Atajos útiles
 
 | Tecla | Acción |
-|---|---|
-| `Espacio` | Reproducir / pausar |
-| `S` | Dividir en el cursor |
-| `Supr` / `Backspace` | Eliminar |
+|-------|--------|
+| `Espacio` | Reproducir / Pausar |
+| `S` | Dividir clip en el cursor |
+| `Supr` | Eliminar selección |
 | `M` | Añadir marcador |
-| `,` / `.` | Marcador anterior / siguiente |
+| `←` / `→` | Retroceder / Avanzar 1 fotograma |
 | `Ctrl+Z` | Deshacer |
 | `Ctrl+Y` | Rehacer |
-| `←` / `→` | Retroceder / avanzar un fotograma |
-| `Inicio` / `Fin` | Inicio / final |
 
-## Compatibilidad
+---
 
-Se recomienda Chrome, Edge o Firefox actuales. Algunas funciones avanzadas necesitan Web Audio, Canvas, AudioWorklet o conexión a internet.
+## 🔒 Privacidad
 
-Repositorio: https://github.com/FedericoPantalone/Quickclip
+- **100% local:** Tus archivos nunca salen de tu navegador
+- **Sin cuenta:** No necesitas registrarte
+- **Offline:** Una vez cargada, funciona sin internet
+
+---
