@@ -72,6 +72,7 @@ body.tl0 #sc{display:none}
 .tbt{display:flex;gap:3px}.tbt button{width:22px;height:20px;padding:0;font-size:11px;line-height:1;display:grid;place-items:center;border-radius:4px;opacity:.6}.tbt button:hover{opacity:1}.tbt button.on{opacity:1;background:#4a2430;border-color:#e0556b}
 .row.lkd::after{content:"";position:absolute;inset:0;left:var(--lbw);background:repeating-linear-gradient(45deg,#0000 0 6px,#ffffff0c 6px 12px);pointer-events:none;z-index:1}
 .row.lkd .clip{cursor:not-allowed;opacity:.7}.row.mtd .clip{filter:saturate(.45)}.row.hid .clip{opacity:.3}
+.row.track-sel .lb{background:#2d2850;border-left-color:#a29bfe}.row.track-sel .lb b{color:#a29bfe}
 .clip{position:absolute;top:6px;height:40px;border-radius:6px;overflow:hidden;white-space:nowrap;padding:10px 8px;font-size:11px;cursor:grab;border:2px solid transparent;color:#fff;box-shadow:0 1px 4px #0007;text-shadow:0 1px 2px #000b;font-weight:500;line-height:18px;transition:filter .12s}
 .clip:hover{filter:brightness(1.15)}.clip.sel{border-color:#fff;box-shadow:0 0 0 2px #6c5ce7bb,0 3px 10px #000}.clip .cn{position:relative;z-index:1;pointer-events:none}
 .h{position:absolute;top:0;width:7px;height:100%;background:#fff3;cursor:ew-resize;border-radius:3px;z-index:4}.h:hover{background:#fffa}.h.l{left:0}.h.r{right:0}
@@ -420,7 +421,7 @@ let cx=document.querySelector('#cv').getContext('2d');
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cv=$('#cv');
 const ASP={'16:9':[1280,720],'9:16':[720,1280],'1:1':[720,720],'21:9':[1680,720]};
 const EXP={'16:9':{720:[1280,720],1080:[1920,1080],2160:[3840,2160]},'9:16':{720:[720,1280],1080:[1080,1920],2160:[2160,3840]},'1:1':{720:[720,720],1080:[1080,1080],2160:[2160,2160]},'21:9':{720:[1680,720],1080:[2560,1080],2160:[5120,2160]}};
-let assets=[],clips=[],markers=[],sel=null,t=0,playing=false,last=0,pps=60,uid=1,mkid=1,R=ASP['16:9'],rec=null,drag=null,mdrag=null,tab='m',scrub=false,CW=1280,CH=720,K=1,busy=false,dirty=true,MAG=true,curAlt=false,pendTL=false;
+let assets=[],clips=[],markers=[],sel=null,t=0,playing=false,last=0,pps=60,uid=1,mkid=1,R=ASP['16:9'],rec=null,drag=null,mdrag=null,tab='m',scrub=false,CW=1280,CH=720,K=1,busy=false,dirty=true,MAG=true,curAlt=false,pendTL=false,trackSel=new Set();
 let ac,master,comp,mon,an,dest;
 const TR=['Video 2','Video 1','Subtítulos','Audio','Texto','Formas'],COL=['#0984e3','#6c5ce7','#e17055','#00b894','#e84393','#fdcb6e'];
 /* estado de cada pista: bloqueo, silencio (audio / subtítulos) y visibilidad (vídeo / subtítulos) */
@@ -2293,10 +2294,10 @@ function rTL(){fixCOL();rngDraw();silDraw();dirty=true;const w=Math.max(total()+
 ru.innerHTML='<div class="corner">Tiempo <button id="atp2" class="atp" title="Añadir pista (elige el tipo)">＋</button></div><div id="mkl" title="Clic aquí para añadir un marcador (M) · la franja inferior mueve el cursor"></div><div id="rb"></div>';
 for(let s=0,st=pps<30?10:pps<80?5:1;s<w/pps;s+=st){const d=document.createElement('div');d.className='tk';d.style.left=LW+s*pps+'px';d.textContent=fmt(s).slice(0,-2);ru.appendChild(d)}
 const rows=$('#rows');rows.innerHTML='';
-ORD().forEach(i=>{const n=TR[i],k=TS[i],r=document.createElement('div');r.className='row'+(k.lock?' lkd':'')+(k.mute?' mtd':'')+(k.hide?' hid':'');r.dataset.tr=i;
+ORD().forEach(i=>{const n=TR[i],k=TS[i],r=document.createElement('div');const isSel=trackSel.has(i);r.className='row'+(k.lock?' lkd':'')+(k.mute?' mtd':'')+(k.hide?' hid':'')+(isSel?' track-sel':'');r.dataset.tr=i;
 r.innerHTML=`<div class="lb" style="border-left:4px solid ${TCOL[TT[i]]||'#555'}"><span class="tg" title="Arrastra para cambiar el orden: la pista de arriba queda delante">⠿</span><b>${n}</b><div class="tbt"><button class="lk${k.lock?' on':''}" title="${k.lock?'Desbloquear':'Bloquear'} pista">${k.lock?'🔒':'🔓'}</button><button class="mu${k.mute?' on':''}" title="${k.mute?'Activar':'Silenciar / desactivar'} audio de la pista">${k.mute?'🔇':'🔊'}</button>${TT[i]!='a'?`<button class="hd${k.hide?' on':''}" title="${k.hide?'Mostrar':'Ocultar'} pista en la previsualización y la exportación">${k.hide?'🚫':'👁'}</button>`:''}</div></div>`;
 clips.filter(c=>c.track==i).forEach(c=>r.appendChild(clipEl(c,i)));
-r.onmousedown=e=>{if(e.target.closest('.tbt')||e.target.closest('.tg'))return;if(e.target===r||e.target.closest('.lb')){sel=null;$$('.clip.sel').forEach(x=>x.classList.remove('sel'));rIns();if(e.target===r){scrub=true;seek(e)}}};
+r.onmousedown=e=>{if(e.target.closest('.tbt')||e.target.closest('.tg'))return;if(e.target===r||e.target.closest('.lb')){if(e.ctrlKey||e.metaKey){e.preventDefault();if(trackSel.has(i))trackSel.delete(i);else trackSel.add(i);rTL();return}sel=null;$$('.clip.sel').forEach(x=>x.classList.remove('sel'));trackSel.clear();rIns();if(e.target===r){scrub=true;seek(e)}}};
 rows.appendChild(r)});
 rMark();rRB();rSubs();rFxAll()}
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('.tbt button');if(!b)return;const i=+b.closest('.row').dataset.tr,k=TS[i];
@@ -2331,7 +2332,24 @@ const dx=(e.clientX-drag.x)/pps,med=c.type=='video'||c.type=='audio';let g=null;
 if(m=='vol'){const hg=drag.el.clientHeight||40;c.vol=Math.round(Math.max(0,Math.min(200,drag.v-(e.clientY-drag.y)/hg*200)));const vl=drag.el.querySelector('.vl');if(vl){vl.style.top=(1-c.vol/200)*100+'%';vl.title='Volumen: '+c.vol+' %'}const ev=$('#f_vol');if(ev)ev.value=c.vol;mark();return}
 if(m=='fi'||m=='fo'){const o=m=='fi'?(c.fo||0):(c.fi||0),v=Math.round(Math.max(0,Math.min(c.dur-o,drag.v+(m=='fi'?dx:-dx)))*20)/20;c[m]=v;const s=m=='fi'?'l':'r',z=drag.el.querySelector('.fz.'+s),hd=drag.el.querySelector('.fh.'+s);if(z)z.style.width=v*pps+'px';if(hd){hd.style[s=='l'?'left':'right']=Math.max(7,v*pps)+'px';hd.title=(m=='fi'?'Entrada: ':'Salida: ')+v.toFixed(2)+' s'}const e=$('#f_'+m);if(e)e.value=v;mark();return}
 if(m=='tl'||m=='tr'){const v=Math.max(.1,Math.min(3,c.dur,drag.v+(m=='tl'?dx:-dx)));if(m=='tl')c.tdi=v;else c.tdo=v;const z=drag.el.querySelector('.tz.'+(m=='tl'?'l':'r'));if(z){z.style.width=v*pps+'px';z.title=TRNN[m=='tl'?c.tin:c.tout]+' · '+v.toFixed(1)+' s'}mark();return}
-if(m=='m'){const r=magnet(Math.max(0,drag.s+dx),{x:c,w:c.dur});c.start=r.v;g=r.g;
+if(m=='m'){
+const selectedTracks=[...trackSel];
+const r=magnet(Math.max(0,drag.s+dx),{x:c,w:c.dur});const deltaStart=r.v-c.start;c.start=r.v;g=r.g;
+if(selectedTracks.length>1){
+for(const tr of selectedTracks){
+if(tr===c.track)continue;
+const row=$('#rows').querySelector('.row[data-tr="'+tr+'"]');
+if(!row)continue;
+const clipsInTrack=clips.filter(c=>c.track===tr);
+for(const clip of clipsInTrack){
+if(clip.start+c.dur>c.start && clip.start<c.start+c.dur){
+const r2=magnet(Math.max(0,clip.start+deltaStart),{x:clip,w:clip.dur});
+clip.start=r2.v;
+const pe=$('.clip[data-id="'+clip.id+'"]');
+if(pe)pe.style.left=LW+clip.start*pps+'px';
+}
+}
+}
 const rb=$('#rows').getBoundingClientRect(),ri=ORD()[Math.max(0,Math.min(TR.length-1,Math.floor((e.clientY-rb.top)/RH)))];
 if(ri!=c.track&&canTrack(c,ri)&&!TS[ri].lock){c.track=ri;$('#rows').querySelector('.row[data-tr="'+ri+'"]').appendChild(drag.el);drag.el.style.backgroundColor=clipColor(c)}}
 else if(m=='r'){const r=magnet(c.start+Math.max(.2,drag.d+dx),{x:c});let d=Math.max(.2,r.v-c.start);if(med)d=Math.min(d,(c.a.dur-c.in)/c.speed);c.dur=d;g=r.g}
