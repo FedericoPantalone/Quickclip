@@ -469,14 +469,14 @@ const isMed=c=>c.type=='video'||c.type=='image';
 /* ================= Audio profesional =================
    Cadena: elemento → GainNode del clip → master → limitador → (exportación + monitor)
    Cada GainNode se mueve con setTargetAtTime (rampa de ~20 ms) para evitar chasquidos. */
-const MON={vol:1,mute:false};
+const MON={vol:1,mute:false,ex:false};
 function actx(){if(!ac){const AC=window.AudioContext||window.webkitAudioContext;ac=new AC();master=ac.createGain();comp=ac.createDynamicsCompressor();
 comp.threshold.value=-4;comp.knee.value=8;comp.ratio.value=14;comp.attack.value=.003;comp.release.value=.12;
 mon=ac.createGain();an=ac.createAnalyser();an.fftSize=512;dest=ac.createMediaStreamDestination();
 gin=ac.createGain();gout=ac.createGain();master.connect(gin);GCH=mkChain(gin,gout);gout.connect(comp);comp.connect(dest);comp.connect(mon);mon.connect(ac.destination);comp.connect(an);setMon()}
 if(ac.state=='suspended')ac.resume()}
 
-function setMon(){if(mon)mon.gain.setTargetAtTime(MON.mute?0:MON.vol,ac.currentTime,.02)}
+function setMon(){if(mon)mon.gain.setTargetAtTime((MON.mute||MON.ex)?0:MON.vol,ac.currentTime,.02)}
 
 /* el nodo se guarda en el propio elemento: sobrevive a deshacer/rehacer y a clones del clip */
 
@@ -2148,7 +2148,12 @@ if(!q.length){toast(segs().length?'Todos los tramos pesados ya están en caché'
 /* ---- bucle de animación ---- */
 const eTc=$('#tc'),eTc2=$('#tc2'),ePh=$('#ph'),eScr=$('#scr');let lastD=0,lastI=0;
 function loop(n){const dt=Math.min((n-last)/1000,.1);last=n;const T0=total();
-if(playing){t+=dt;if(t>=T0){t=T0;rec?finish():pause()}}
+if(rec){
+  /* durante la exportación el avance lo lleva exStartW() (worker), para que no se trabe al cambiar de pestaña */
+  if(an&&vuL>.005)vu();
+  requestAnimationFrame(loop);return;
+}
+if(playing){t+=dt;if(t>=T0){t=T0;pause()}}
 sync();
 /* solo se redibuja cuando hace falta: al reproducir, al exportar, tras cualquier cambio o cada 250 ms en reposo;
    en reproducción con filtros pesados la vista previa va a 30 fps */
@@ -2162,7 +2167,7 @@ eTc.textContent=fmt(t)+' / '+fmt(T0);eTc2.textContent=fmt(t);ePh.style.left=LW+t
 if(an&&(playing||vuL>.005))vu();preTick(n);requestAnimationFrame(loop)}
 const setPl=s=>{$('#pl').textContent=s;$('#pl2').textContent=s};
 function play(){actx();if(t>=total()-.05)t=0;playing=true;setPl('❚❚')}function pause(){playing=false;setPl('▶')}
-$('#pl').onclick=$('#pl2').onclick=()=>playing?pause():play();$('#st').onclick=()=>{pause();t=0};$('#scr').oninput=e=>{t=e.target.value/1000*total()};
+$('#pl').onclick=$('#pl2').onclick=()=>{if(rec)return;playing?pause():play()};$('#st').onclick=()=>{if(rec){finish();return}pause();t=0};$('#scr').oninput=e=>{if(rec)return;t=e.target.value/1000*total()};
 $('#sk0').onclick=()=>{t=0};$('#sk1').onclick=()=>{t=total()};
 function setAsp(a){R=ASP[a];cv.width=R[0];cv.height=R[1]}$('#ar').onchange=e=>{setAsp(e.target.value);$('#ea').value=e.target.value};
 /* ================= Historial ================= */
@@ -2363,14 +2368,23 @@ document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.clas
 document.addEventListener('drop',e=>{document.body.classList.remove('dz');if(!hasF(e))return;e.preventDefault();$('#fi').onchange({target:{files:e.dataTransfer.files}});toast('Importando archivos…')});
 $('#al').addEventListener('dblclick',e=>{const i=[...$('#al').children].indexOf(e.target.closest('.asset'));if(i>=0)addAsset(assets[i])});
 /* ================= Exportación ================= */
-function finish(){pause();if(rec&&rec.state!='inactive')rec.stop()}
+let exW=null;
+function exStopW(){if(!exW)return;try{if(exW._iv)clearInterval(exW._iv);else{exW.postMessage('stop');exW.terminate()}}catch(_){}exW=null}
+function exStartW(){exStopW();const onTick=()=>{if(!rec)return;const T0=total();t=Math.min(T0,t+1/30);sync();draw();exUI(T0);if(t>=T0)finish()};
+  try{const src='let t=0;onmessage=e=>{if(e.data==="go"){clearInterval(t);t=setInterval(()=>postMessage(1),33)}else{clearInterval(t);t=0}}';exW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));exW.onmessage=onTick;exW.postMessage('go')}
+  catch(_){exW={_iv:setInterval(onTick,33)}}}
+function exUI(T0){$('#tc').textContent=fmt(t)+' / '+fmt(T0);$('#tc2').textContent=fmt(t);$('#ph').style.left=LW+t*pps+'px';const eScr=$('#scr');if(document.activeElement!==eScr)eScr.value=T0?t/T0*1000:0;$('#ex').textContent='Exportando '+Math.round(t/Math.max(T0,.1)*100)+'%'}
+function finish(){pause();exStopW();if(rec&&rec.state!='inactive'){try{rec.stop()}catch(_){}}}
+function exportCleanup(){exStopW();MON.ex=false;setMon();rec=null;setAsp($('#ar').value);$('#ex').textContent='Exportar video'}
 $('#ex').onclick=()=>{if(!total()||rec)return;actx();pause();t=0;const as=$('#ea').value,[ew,eh]=EXP[as][$('#res').value];R=ASP[as];cv.width=ew;cv.height=eh;
 const ms=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
 const st=cv.captureStream(30);dest.stream.getAudioTracks().forEach(a=>st.addTrack(a));const ch=[];
-rec=new MediaRecorder(st,ms?{mimeType:ms,videoBitsPerSecond:12e6}:{videoBitsPerSecond:12e6});rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+rec=new MediaRecorder(st,ms?{mimeType:ms,videoBitsPerSecond:12e6}:{videoBitsPerSecond:12e6});rec.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
 rec.onstop=()=>{const ty=rec.mimeType||ms||'video/webm',a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:ty}));a.download='exported_video.'+(ty.includes('mp4')?'mp4':'webm');
-document.body.appendChild(a);a.click();a.remove();rec=null;setAsp($('#ar').value);$('#ex').textContent='Exportar video'};
-$('#ex').textContent='Exportando…';rec.start(250);play()};
+document.body.appendChild(a);a.click();a.remove();exportCleanup()};
+rec.onerror=()=>{toast('Error al exportar el vídeo');try{if(rec&&rec.state!='inactive')rec.stop()}catch(_){}exportCleanup()};
+$('#ex').textContent='Exportando…';MON.ex=true;setMon();rec.start(250);play();exStartW()};
+document.addEventListener('visibilitychange',()=>{if(rec){try{actx()}catch(_){} if(!document.hidden){exStopW();exStartW()}}});
 let wasRec=false;setInterval(()=>{$('#empty').style.display=clips.length||assets.length?'none':'grid';
 if(rec)$('#ex').textContent='Exportando '+Math.round(t/Math.max(total(),.1)*100)+'%';else if(wasRec)toast('Exportación terminada ✔ Revisa tus descargas');wasRec=!!rec;$('#un').disabled=!HIST.length;$('#re').disabled=!REDO.length},250);
 /* ================= Audio maestro (monitor) ================= */
