@@ -5,7 +5,7 @@
   <p><strong>Editor de vídeo en el navegador</strong><br>
   Sin instalar nada, sin crear una cuenta y sin subir tus archivos.</p>
 
-  <p><a href="https://federicopantalone.github.io/Quickclip/"><strong>Abrir QuickClip →</strong></a></p>
+  <p><a href="https://quickclip.federicomartinpantalone.workers.dev/"><strong>Abrir QuickClip →</strong></a></p>
 </div>
 
 ---
